@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "db:migrate": "drizzle-kit generate:pg && drizzle-kit migrate",
     "db:generate": "drizzle-kit generate:pg && drizzle-kit push",
     "db:studio": "drizzle-kit studio"

@@ -1,0 +1,50 @@
+# ============================================
+# CI Garde-Manger — la gate serveur-side
+# Décret des gates du 04/11/2026 : dès que la CI peut
+# tourner une gate, c'est elle qui la tourne.
+# Trois gates : lint (eslint .) · typecheck (tsc --noEmit)
+# · tests (vitest run). Les tests sont purs/mockés
+# (aucun accès DB ni réseau, règle TDD du chantier) ;
+# le DATABASE_URL factice ne garde que le chargement
+# du module db (neon() valide le format à l'import).
+# ============================================
+
+name: CI
+
+on:
+  push:
+    branches: [developement, main]
+  pull_request:
+    branches: [developement, main]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Node 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install (lockfile figé)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck strict
+        run: pnpm typecheck
+
+      - name: Tests (vitest run)
+        run: pnpm test
+        env:
+          DATABASE_URL: postgres://ci:ci@localhost:5432/ci
